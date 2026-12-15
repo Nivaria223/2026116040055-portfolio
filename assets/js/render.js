@@ -1,5 +1,5 @@
 /* =========================================================
-   渲染逻辑：把 content.js 里的数据填进页面
+   渲染逻辑：把 content.js 里的数据填进便当盒方块
    一般不需要改这个文件。要改文字请改 assets/data/content.js
    ========================================================= */
 
@@ -47,12 +47,6 @@
     });
   }
 
-  function appendAll(parent, children) {
-    children.forEach(function (child) {
-      if (child) parent.appendChild(child);
-    });
-  }
-
   /* ---------- 文字绑定 ---------- */
 
   setText("name", profile.name);
@@ -66,7 +60,7 @@
     document.title = profile.name + (profile.direction ? " · " + profile.direction : "");
   }
 
-  /* ---------- 首屏信息条 ---------- */
+  /* ---------- 基本信息 ---------- */
 
   var metaList = document.querySelector('[data-list="meta"]');
   if (metaList) {
@@ -77,12 +71,23 @@
     ].forEach(function (pair) {
       if (!pair[1]) return;
       var li = el("li");
-      li.appendChild(text(pair[0] + " · "));
-      var strong = el("strong");
-      strong.appendChild(text(pair[1]));
-      li.appendChild(strong);
+      var label = el("span", "facts__label");
+      label.appendChild(text(pair[0]));
+      var value = el("strong", "facts__value");
+      value.appendChild(text(pair[1]));
+      li.appendChild(label);
+      li.appendChild(value);
       metaList.appendChild(li);
     });
+  }
+
+  /* ---------- 正在学（取最新一条学习记录） ---------- */
+
+  if (Array.isArray(data.log) && data.log.length) {
+    setText("statusText", data.log[0].text);
+    if (data.log[0].date) setText("statusDate", "记录于 " + data.log[0].date);
+  } else {
+    setText("statusText", profile.direction || "还在探索中。");
   }
 
   /* ---------- 关于 ---------- */
@@ -98,80 +103,85 @@
     });
   }
 
-  /* ---------- 项目卡片 ---------- */
+  /* ---------- 项目方块（插在「课程」方块之前） ---------- */
 
-  var projectBox = document.querySelector('[data-list="projects"]');
-  if (projectBox && Array.isArray(data.projects)) {
-    data.projects.forEach(function (item) {
-      var card = el("article", "card");
+  var coursesTile = document.querySelector(".tile--courses");
 
-      var head = el("div", "card__head");
-      var title = el("h3", "card__title");
-      title.appendChild(text(item.name));
-      head.appendChild(title);
-      if (item.period) {
-        var period = el("span", "card__period");
-        period.appendChild(text(item.period));
-        head.appendChild(period);
-      }
-      card.appendChild(head);
+  function buildProjectTile(item) {
+    var tile = el("article", "tile tile--project");
 
-      if (item.role) {
-        var role = el("p", "card__role");
-        role.appendChild(text(item.role));
-        card.appendChild(role);
-      }
+    var head = el("div", "proj__head");
+    var title = el("h3", "proj__title");
+    title.appendChild(text(item.name));
+    head.appendChild(title);
+    if (item.period) {
+      var period = el("span", "proj__period");
+      period.appendChild(text(item.period));
+      head.appendChild(period);
+    }
+    tile.appendChild(head);
 
-      var body = el("div", "card__body");
-      if (item.background) {
-        var p1 = el("p");
-        p1.appendChild(text(item.background));
-        body.appendChild(p1);
-      }
-      card.appendChild(body);
+    if (item.role) {
+      var role = el("p", "proj__role");
+      role.appendChild(text(item.role));
+      tile.appendChild(role);
+    }
 
-      if (item.difficulty) {
-        var label = el("p", "card__label");
-        label.appendChild(text("难点与解法"));
-        card.appendChild(label);
-        var diff = el("p", "card__difficulty");
-        diff.appendChild(text(item.difficulty));
-        card.appendChild(diff);
-      }
+    if (item.background) {
+      var body = el("p", "proj__body");
+      body.appendChild(text(item.background));
+      tile.appendChild(body);
+    }
 
-      if (Array.isArray(item.tech) && item.tech.length) {
-        var chips = el("ul", "chips");
-        item.tech.forEach(function (t) {
-          var chip = el("li", "chip");
-          chip.appendChild(text(t));
-          chips.appendChild(chip);
-        });
-        card.appendChild(chips);
-      }
+    if (item.difficulty) {
+      var label = el("p", "proj__label");
+      label.appendChild(text("难点与解法"));
+      tile.appendChild(label);
+      var diff = el("p", "proj__difficulty");
+      diff.appendChild(text(item.difficulty));
+      tile.appendChild(diff);
+    }
 
-      if (item.result) {
-        var result = el("p", "card__result");
-        result.innerHTML = item.result;
-        card.appendChild(result);
-      }
-
-      var links = (item.links || []).filter(function (l) {
-        return l && l.label && safeUrl(l.href);
+    if (Array.isArray(item.tech) && item.tech.length) {
+      var chips = el("ul", "chips");
+      item.tech.forEach(function (t) {
+        var chip = el("li", "chip");
+        chip.appendChild(text(t));
+        chips.appendChild(chip);
       });
-      if (links.length) {
-        var linkBox = el("div", "card__links");
-        links.forEach(function (l) {
-          var a = el("a");
-          a.href = safeUrl(l.href);
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.appendChild(text(l.label + " ↗"));
-          linkBox.appendChild(a);
-        });
-        card.appendChild(linkBox);
-      }
+      tile.appendChild(chips);
+    }
 
-      projectBox.appendChild(card);
+    if (item.result) {
+      var result = el("p", "proj__result");
+      result.innerHTML = item.result;
+      tile.appendChild(result);
+    }
+
+    var links = (item.links || []).filter(function (l) {
+      return l && l.label && safeUrl(l.href);
+    });
+    if (links.length) {
+      var linkBox = el("div", "proj__links");
+      links.forEach(function (l) {
+        var a = el("a");
+        a.href = safeUrl(l.href);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.appendChild(text(l.label + " ↗"));
+        linkBox.appendChild(a);
+      });
+      tile.appendChild(linkBox);
+    }
+
+    return tile;
+  }
+
+  if (Array.isArray(data.projects) && coursesTile && coursesTile.parentNode) {
+    data.projects.forEach(function (item, index) {
+      var tile = buildProjectTile(item);
+      if (index === 0) tile.id = "projects";
+      coursesTile.parentNode.insertBefore(tile, coursesTile);
     });
   }
 
@@ -182,17 +192,22 @@
     data.courses.forEach(function (c) {
       var li = el("li");
 
-      var term = el("span", "courses__term");
-      term.appendChild(text(c.term || ""));
-      li.appendChild(term);
-
+      var top = el("div", "courses__top");
       var name = el("span", "courses__name");
       name.appendChild(text(c.name || ""));
-      li.appendChild(name);
+      top.appendChild(name);
+      if (c.term) {
+        var term = el("span", "courses__term");
+        term.appendChild(text(c.term));
+        top.appendChild(term);
+      }
+      li.appendChild(top);
 
-      var learned = el("span", "courses__learned");
-      learned.appendChild(text(c.learned || ""));
-      li.appendChild(learned);
+      if (c.learned) {
+        var learned = el("p", "courses__learned");
+        learned.appendChild(text(c.learned));
+        li.appendChild(learned);
+      }
 
       courseBox.appendChild(li);
     });
@@ -242,17 +257,17 @@
     });
   }
 
-  /* ---------- 页脚联系链接 ---------- */
+  /* ---------- 联系方式 ---------- */
 
   var contactBox = document.querySelector('[data-list="contacts"]');
   if (contactBox) {
     var contacts = [];
-    if (safeUrl(profile.email)) contacts.push({ label: "邮箱", href: safeUrl(profile.email) });
-    if (safeUrl(profile.github)) contacts.push({ label: "GitHub", href: safeUrl(profile.github) });
+    if (safeUrl(profile.email)) contacts.push({ label: "发送邮件", href: safeUrl(profile.email), primary: true });
+    if (safeUrl(profile.github)) contacts.push({ label: "GitHub", href: safeUrl(profile.github), primary: false });
 
     contacts.forEach(function (c) {
       var li = el("li");
-      var a = el("a");
+      var a = el("a", c.primary ? "btn btn--primary" : "btn");
       a.href = c.href;
       a.appendChild(text(c.label));
       if (/^https?:/i.test(c.href)) {
@@ -269,7 +284,7 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (!reduceMotion && "IntersectionObserver" in window) {
-    var sections = document.querySelectorAll(".section");
+    var tiles = document.querySelectorAll(".tile");
 
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -278,11 +293,12 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.04 });
 
-    sections.forEach(function (section) {
-      section.classList.add("reveal");
-      observer.observe(section);
+    tiles.forEach(function (tile, index) {
+      tile.classList.add("reveal");
+      if (index < 8) tile.style.transitionDelay = (index * 40) + "ms";
+      observer.observe(tile);
     });
   }
 })();

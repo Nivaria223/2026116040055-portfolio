@@ -13,8 +13,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="你的名字 · 个人主页">
 <meta property="og:description" content="大一个人介绍网站：课程、项目、在学什么，持续更新。">
-<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef1f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f5fe0'/%3E%3Ccircle cx='32' cy='25' r='9' fill='%23fff'/%3E%3Cpath d='M14 54c0-10 8-16 18-16s18 6 18 16z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/style.css">
@@ -41,86 +41,78 @@
 </header>
 
 <main id="main">
+  <div class="bento" id="bento">
 
-  <!-- ============ 首屏 ============ -->
-  <section class="hero" id="top">
-    <div class="hero__bg" aria-hidden="true"></div>
-    <div class="wrap hero__inner">
+    <!-- ============ 首屏 ============ -->
+    <article class="tile tile--hero" id="top">
+      <div class="tile__glow" aria-hidden="true"></div>
       <p class="eyebrow" data-bind="eyebrow">2026 级 · 软件工程</p>
       <h1 class="hero__title" data-bind="name">你的名字</h1>
       <p class="hero__tagline" data-bind="tagline">大一新生，正在把基础打牢。</p>
-
       <p class="hero__direction">
         <span class="pulse" aria-hidden="true"></span>
-        <span data-bind="direction">前端开发方向</span>
+        <span data-bind="direction">正在探索前端方向</span>
       </p>
-
       <div class="hero__actions">
         <a class="btn btn--primary" href="#projects">看看我在做什么</a>
         <a class="btn" href="#about">先认识我一下</a>
       </div>
+    </article>
 
-      <ul class="hero__meta" data-list="meta" aria-label="基本信息"></ul>
-    </div>
-  </section>
+    <!-- ============ 基本信息 ============ -->
+    <article class="tile tile--facts">
+      <p class="tile__label">基本信息</p>
+      <ul class="facts" data-list="meta" aria-label="基本信息"></ul>
+    </article>
 
-  <!-- ============ 关于 ============ -->
-  <section class="section" id="about">
-    <div class="wrap">
-      <header class="section__head">
-        <p class="eyebrow">About</p>
-        <h2 class="section__title">关于我</h2>
-      </header>
+    <!-- ============ 正在学 ============ -->
+    <article class="tile tile--status">
+      <p class="tile__label">正在学</p>
+      <p class="status__text" data-bind="statusText">…</p>
+      <p class="status__date" data-bind="statusDate"></p>
+    </article>
+
+    <!-- ============ 关于 ============ -->
+    <article class="tile tile--about" id="about">
+      <p class="tile__label">About</p>
+      <h2 class="tile__title">关于我</h2>
       <div class="prose" data-list="about"></div>
-    </div>
-  </section>
+    </article>
 
-  <!-- ============ 项目 ============ -->
-  <section class="section" id="projects">
-    <div class="wrap">
-      <header class="section__head">
-        <p class="eyebrow">Projects</p>
-        <h2 class="section__title">做过的事</h2>
-        <p class="section__desc">大一还没有大项目，但课设和自己折腾的小东西也算数。</p>
-      </header>
-      <div class="grid" data-list="projects"></div>
-    </div>
-  </section>
-
-  <!-- ============ 课程 ============ -->
-  <section class="section" id="courses">
-    <div class="wrap">
-      <header class="section__head">
-        <p class="eyebrow">Courses</p>
-        <h2 class="section__title">在学的课</h2>
-        <p class="section__desc">不写分数，写我真正搞懂了什么。</p>
-      </header>
-      <ol class="courses" data-list="courses"></ol>
-    </div>
-  </section>
-
-  <!-- ============ 时间线 ============ -->
-  <section class="section" id="timeline">
-    <div class="wrap">
-      <header class="section__head">
-        <p class="eyebrow">Timeline</p>
-        <h2 class="section__title">时间线</h2>
-      </header>
+    <!-- ============ 时间线 ============ -->
+    <article class="tile tile--timeline" id="timeline">
+      <p class="tile__label">Timeline</p>
+      <h2 class="tile__title">时间线</h2>
       <ol class="timeline" data-list="timeline"></ol>
-    </div>
-  </section>
+    </article>
 
-  <!-- ============ 在学什么 ============ -->
-  <section class="section" id="log">
-    <div class="wrap">
-      <header class="section__head">
-        <p class="eyebrow">Learning Log</p>
-        <h2 class="section__title">在学什么</h2>
-        <p class="section__desc">每搞懂一件事就记一条，这条线会一直长下去。</p>
-      </header>
+    <!-- 项目方块由 assets/js/render.js 根据 content.js 里的 projects 生成，插在下面「课程」之前 -->
+
+    <!-- ============ 课程 ============ -->
+    <article class="tile tile--courses" id="courses">
+      <p class="tile__label">Courses</p>
+      <h2 class="tile__title">在学的课</h2>
+      <ol class="courses" data-list="courses"></ol>
+    </article>
+
+    <!-- ============ 学习记录 ============ -->
+    <article class="tile tile--log" id="log">
+      <p class="tile__label">Learning Log</p>
+      <h2 class="tile__title">在学什么</h2>
       <ul class="log" data-list="log"></ul>
-    </div>
-  </section>
+    </article>
+
+    <!-- ============ 联系 ============ -->
+    <article class="tile tile--contact" id="contact">
+      <div>
+        <p class="tile__label">Contact</p>
+        <h2 class="tile__title">联系我</h2>
+        <p class="contact__desc">邮件最快；有 GitHub 的话，上面能看到我的代码。</p>
+      </div>
+      <ul class="contact__links" data-list="contacts"></ul>
+    </article>
+
+  </div>
 
   <noscript>
     <div class="wrap"><p class="notice">这个页面的部分内容需要 JavaScript 才能显示。如果一直被挡住，检查一下浏览器是否禁用了脚本。</p></div>
@@ -134,7 +126,6 @@
       <span data-bind="name">你的名字</span> ·
       <span data-bind="footerNote">用 HTML / CSS / JS 手写，无框架、无构建。</span>
     </p>
-    <ul class="footer__links" data-list="contacts"></ul>
   </div>
 </footer>
 
