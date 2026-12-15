@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ↓ 这一行改成你自己的名字和方向，浏览器标签页就显示它 -->
+<title>你的名字 · 个人主页</title>
+<meta name="description" content="大一个人介绍网站：课程、项目、在学什么，持续更新。">
+<meta name="author" content="你的名字">
+
+<!-- 分享到微信/QQ 时显示的卡片信息 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="你的名字 · 个人主页">
+<meta property="og:description" content="大一个人介绍网站：课程、项目、在学什么，持续更新。">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f12" media="(prefers-color-scheme: dark)">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f5fe0'/%3E%3Ccircle cx='32' cy='25' r='9' fill='%23fff'/%3E%3Cpath d='M14 54c0-10 8-16 18-16s18 6 18 16z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__text" data-bind="name">你的名字</span>
+    </a>
+    <nav class="nav" aria-label="站内导航">
+      <a href="#about">关于</a>
+      <a href="#projects">项目</a>
+      <a href="#courses">课程</a>
+      <a href="#timeline">时间线</a>
+      <a href="#log">记录</a>
+    </nav>
+    <a class="btn btn--sm" href="mailto:you@example.com" data-bind-href="email">邮件联系</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ 首屏 ============ -->
+  <section class="hero" id="top">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="wrap hero__inner">
+      <p class="eyebrow" data-bind="eyebrow">2026 级 · 软件工程</p>
+      <h1 class="hero__title" data-bind="name">你的名字</h1>
+      <p class="hero__tagline" data-bind="tagline">大一新生，正在把基础打牢。</p>
+
+      <p class="hero__direction">
+        <span class="pulse" aria-hidden="true"></span>
+        <span data-bind="direction">前端开发方向</span>
+      </p>
+
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#projects">看看我在做什么</a>
+        <a class="btn" href="#about">先认识我一下</a>
+      </div>
+
+      <ul class="hero__meta" data-list="meta" aria-label="基本信息"></ul>
+    </div>
+  </section>
+
+  <!-- ============ 关于 ============ -->
+  <section class="section" id="about">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">About</p>
+        <h2 class="section__title">关于我</h2>
+      </header>
+      <div class="prose" data-list="about"></div>
+    </div>
+  </section>
+
+  <!-- ============ 项目 ============ -->
+  <section class="section" id="projects">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">Projects</p>
+        <h2 class="section__title">做过的事</h2>
+        <p class="section__desc">大一还没有大项目，但课设和自己折腾的小东西也算数。</p>
+      </header>
+      <div class="grid" data-list="projects"></div>
+    </div>
+  </section>
+
+  <!-- ============ 课程 ============ -->
+  <section class="section" id="courses">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">Courses</p>
+        <h2 class="section__title">在学的课</h2>
+        <p class="section__desc">不写分数，写我真正搞懂了什么。</p>
+      </header>
+      <ol class="courses" data-list="courses"></ol>
+    </div>
+  </section>
+
+  <!-- ============ 时间线 ============ -->
+  <section class="section" id="timeline">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">Timeline</p>
+        <h2 class="section__title">时间线</h2>
+      </header>
+      <ol class="timeline" data-list="timeline"></ol>
+    </div>
+  </section>
+
+  <!-- ============ 在学什么 ============ -->
+  <section class="section" id="log">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="eyebrow">Learning Log</p>
+        <h2 class="section__title">在学什么</h2>
+        <p class="section__desc">每搞懂一件事就记一条，这条线会一直长下去。</p>
+      </header>
+      <ul class="log" data-list="log"></ul>
+    </div>
+  </section>
+
+  <noscript>
+    <div class="wrap"><p class="notice">这个页面的部分内容需要 JavaScript 才能显示。如果一直被挡住，检查一下浏览器是否禁用了脚本。</p></div>
+  </noscript>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p class="footer__copy">
+      <span data-bind="name">你的名字</span> ·
+      <span data-bind="footerNote">用 HTML / CSS / JS 手写，无框架、无构建。</span>
+    </p>
+    <ul class="footer__links" data-list="contacts"></ul>
+  </div>
+</footer>
+
+<script src="assets/data/content.js"></script>
+<script src="assets/js/render.js"></script>
+</body>
+</html>
