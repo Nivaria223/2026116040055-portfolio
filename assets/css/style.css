@@ -39,6 +39,9 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: transparent;
   color: var(--text);
   font-family: var(--font);
@@ -62,6 +65,8 @@ main, .footer {
   position: relative;
   z-index: 1;
 }
+
+main { flex: 1 0 auto; }
 
 h1, h2, h3 {
   margin: 0;
@@ -276,6 +281,32 @@ img { max-width: 100%; display: block; }
 .tile--courses  { grid-column: span 3; }
 .tile--log      { grid-column: span 3; }
 .tile--contact  { grid-column: span 6; }
+.tile--wide     { grid-column: span 6; }
+
+/* 单栏内容页 */
+.bento--narrow { max-width: 940px; }
+
+.pagehead {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 46px 20px 4px;
+}
+
+.pagehead--narrow { max-width: 940px; }
+
+.pagehead__title {
+  margin-top: 10px;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: -.03em;
+}
+
+.pagehead__desc {
+  margin-top: 12px;
+  max-width: 44em;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
 
 /* ---------- 首屏 ---------- */
 
@@ -803,6 +834,7 @@ img { max-width: 100%; display: block; }
   .tile--courses  { grid-column: span 2; }
   .tile--log      { grid-column: span 2; }
   .tile--contact  { grid-column: span 4; }
+  .tile--wide     { grid-column: span 4; }
 }
 
 @media (max-width: 880px) {
@@ -848,4 +880,6 @@ img { max-width: 100%; display: block; }
   .tile--contact { flex-direction: column; align-items: flex-start; }
 
   .wrap { padding: 0 16px; }
+
+  .pagehead { padding: 32px 16px 0; }
 }

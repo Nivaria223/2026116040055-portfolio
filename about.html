@@ -4,15 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<!-- ↓ 这一行改成你自己的名字，浏览器标签页就显示它 -->
 <title>你的名字 · 认识我</title>
-<meta name="description" content="认识我：课程、项目、在学什么，持续更新。">
+<meta name="description" content="认识我：快速了解我的基本信息，以及最近正在学什么。">
 <meta name="author" content="你的名字">
 
-<!-- 分享到微信/QQ 时显示的卡片信息 -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="你的名字 · 认识我">
-<meta property="og:description" content="认识我：课程、项目、在学什么，持续更新。">
+<meta property="og:description" content="认识我：快速了解我的基本信息，以及最近正在学什么。">
 <meta name="theme-color" content="#04070f">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f5fe0'/%3E%3Ccircle cx='32' cy='25' r='9' fill='%23fff'/%3E%3Cpath d='M14 54c0-10 8-16 18-16s18 6 18 16z' fill='%23fff'/%3E%3C/svg%3E">
@@ -32,10 +30,12 @@
     <nav class="nav" aria-label="站内导航">
       <a href="index.html">首页</a>
       <a href="about.html" class="is-active" aria-current="page">认识我</a>
-      <a href="#projects">项目</a>
-      <a href="#courses">课程</a>
-      <a href="#timeline">时间线</a>
-      <a href="#log">记录</a>
+      <a href="about-me.html">关于我</a>
+      <a href="projects.html">项目</a>
+      <a href="courses.html">课程</a>
+      <a href="timeline.html">时间线</a>
+      <a href="log.html">记录</a>
+      <a href="contact.html">联系</a>
     </nav>
     <a class="btn btn--sm" href="mailto:you@example.com" data-bind-href="email">邮件联系</a>
   </div>
@@ -44,7 +44,7 @@
 <main id="main">
   <div class="bento" id="bento">
 
-    <!-- ============ 首屏 ============ -->
+    <!-- ============ 首屏介绍 ============ -->
     <article class="tile tile--hero" id="top">
       <div class="tile__glow" aria-hidden="true"></div>
       <p class="eyebrow" data-bind="eyebrow">2026 级 · 软件工程</p>
@@ -55,7 +55,7 @@
         <span data-bind="direction">正在探索前端方向</span>
       </p>
       <div class="hero__actions">
-        <a class="btn btn--primary" href="#projects">看看我在做什么</a>
+        <a class="btn btn--primary" href="projects.html">看看我的项目</a>
         <a class="btn" href="index.html">回到首页</a>
       </div>
     </article>
@@ -71,46 +71,6 @@
       <p class="tile__label">正在学</p>
       <p class="status__text" data-bind="statusText">…</p>
       <p class="status__date" data-bind="statusDate"></p>
-    </article>
-
-    <!-- ============ 关于 ============ -->
-    <article class="tile tile--about" id="about">
-      <p class="tile__label">About</p>
-      <h2 class="tile__title">关于我</h2>
-      <div class="prose" data-list="about"></div>
-    </article>
-
-    <!-- ============ 时间线 ============ -->
-    <article class="tile tile--timeline" id="timeline">
-      <p class="tile__label">Timeline</p>
-      <h2 class="tile__title">时间线</h2>
-      <ol class="timeline" data-list="timeline"></ol>
-    </article>
-
-    <!-- 项目方块由 assets/js/render.js 根据 content.js 里的 projects 生成，插在下面「课程」之前 -->
-
-    <!-- ============ 课程 ============ -->
-    <article class="tile tile--courses" id="courses">
-      <p class="tile__label">Courses</p>
-      <h2 class="tile__title">在学的课</h2>
-      <ol class="courses" data-list="courses"></ol>
-    </article>
-
-    <!-- ============ 学习记录 ============ -->
-    <article class="tile tile--log" id="log">
-      <p class="tile__label">Learning Log</p>
-      <h2 class="tile__title">在学什么</h2>
-      <ul class="log" data-list="log"></ul>
-    </article>
-
-    <!-- ============ 联系 ============ -->
-    <article class="tile tile--contact" id="contact">
-      <div>
-        <p class="tile__label">Contact</p>
-        <h2 class="tile__title">联系我</h2>
-        <p class="contact__desc">邮件最快；有 GitHub 的话，上面能看到我的代码。</p>
-      </div>
-      <ul class="contact__links" data-list="contacts"></ul>
     </article>
 
   </div>

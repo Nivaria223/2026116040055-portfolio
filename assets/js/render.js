@@ -111,8 +111,9 @@
     });
   }
 
-  /* ---------- 项目方块（插在「课程」方块之前） ---------- */
+  /* ---------- 项目方块 ---------- */
 
+  var projectBox = document.querySelector('[data-list="projects"]');
   var coursesTile = document.querySelector(".tile--courses");
 
   function buildProjectTile(item) {
@@ -185,12 +186,19 @@
     return tile;
   }
 
-  if (Array.isArray(data.projects) && coursesTile && coursesTile.parentNode) {
-    data.projects.forEach(function (item, index) {
-      var tile = buildProjectTile(item);
-      if (index === 0) tile.id = "projects";
-      coursesTile.parentNode.insertBefore(tile, coursesTile);
-    });
+  if (Array.isArray(data.projects)) {
+    if (projectBox) {
+      data.projects.forEach(function (item) {
+        projectBox.appendChild(buildProjectTile(item));
+      });
+    } else if (coursesTile && coursesTile.parentNode) {
+      // 兼容旧版 about.html 的写法
+      data.projects.forEach(function (item, index) {
+        var tile = buildProjectTile(item);
+        if (index === 0) tile.id = "projects";
+        coursesTile.parentNode.insertBefore(tile, coursesTile);
+      });
+    }
   }
 
   /* ---------- 课程 ---------- */
