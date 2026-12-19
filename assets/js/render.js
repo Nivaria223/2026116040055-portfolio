@@ -53,11 +53,19 @@
   setText("eyebrow", profile.eyebrow);
   setText("tagline", profile.tagline);
   setText("direction", profile.direction);
+  setText("welcome", profile.welcome);
   setText("footerNote", profile.footerNote);
   setHref("email", profile.email);
 
   if (profile.name) {
-    document.title = profile.name + (profile.direction ? " · " + profile.direction : "");
+    var titleSuffix = document.body && document.body.getAttribute("data-title");
+    if (titleSuffix) {
+      document.title = profile.name + " · " + titleSuffix;
+    } else if (profile.direction) {
+      document.title = profile.name + " · " + profile.direction;
+    } else {
+      document.title = profile.name;
+    }
   }
 
   /* ---------- 基本信息 ---------- */

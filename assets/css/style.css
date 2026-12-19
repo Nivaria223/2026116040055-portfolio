@@ -1,39 +1,25 @@
 /* =========================================================
-   个人主页样式 · 便当盒（Bento）布局
+   个人主页样式 · 夜空星空 + 便当盒（Bento）布局
    改颜色只需改下面这些变量，不用翻正文
    ========================================================= */
 
 :root {
-  --bg: #eef1f7;
-  --tile: #ffffff;
-  --text: #0f1523;
-  --muted: #5b6577;
-  --border: #e3e8f0;
-  --accent: #2f5fe0;
-  --accent-2: #8b5cf6;
-  --accent-soft: #e9efff;
-  --shadow: 0 1px 2px rgba(15, 21, 35, .04), 0 6px 18px rgba(15, 21, 35, .05);
-  --shadow-hover: 0 2px 4px rgba(15, 21, 35, .05), 0 14px 34px rgba(15, 21, 35, .10);
+  --bg: #04070f;
+  --tile: rgba(14, 20, 37, .68);
+  --text: #eaf0ff;
+  --muted: #96a3c2;
+  --border: rgba(152, 178, 255, .16);
+  --accent: #7aa2ff;
+  --accent-2: #b39dfc;
+  --accent-soft: rgba(122, 162, 255, .14);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 30px rgba(0, 0, 0, .25);
+  --shadow-hover: 0 2px 4px rgba(0, 0, 0, .4), 0 16px 38px rgba(0, 0, 0, .4);
   --radius: 22px;
   --wrap: 1120px;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
           "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0e14;
-    --tile: #131822;
-    --text: #e9eef7;
-    --muted: #8e9bb0;
-    --border: #1e2634;
-    --accent: #6f9bff;
-    --accent-2: #a78bfa;
-    --accent-soft: #17233f;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 22px rgba(0, 0, 0, .28);
-    --shadow-hover: 0 2px 4px rgba(0, 0, 0, .4), 0 16px 38px rgba(0, 0, 0, .45);
-  }
+  color-scheme: dark;
 }
 
 /* ---------- 基础 ---------- */
@@ -43,17 +29,38 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  background-color: #04070f;
+  background-image:
+    radial-gradient(1100px 650px at 12% 8%, rgba(64, 96, 214, .20), transparent 60%),
+    radial-gradient(900px 560px at 88% 16%, rgba(139, 92, 246, .15), transparent 60%),
+    radial-gradient(900px 620px at 50% 105%, rgba(20, 184, 166, .09), transparent 62%);
+  background-attachment: fixed;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: transparent;
   color: var(--text);
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+#stars {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+main, .footer {
+  position: relative;
+  z-index: 1;
 }
 
 h1, h2, h3 {
@@ -153,6 +160,11 @@ img { max-width: 100%; display: block; }
   background: var(--accent-soft);
 }
 
+.nav a.is-active {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
 /* ---------- 按钮 ---------- */
 
 .btn {
@@ -163,7 +175,9 @@ img { max-width: 100%; display: block; }
   padding: 11px 20px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: var(--tile);
+  background: rgba(18, 25, 45, .72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--text);
   font-size: 15px;
   font-weight: 550;
@@ -194,6 +208,12 @@ img { max-width: 100%; display: block; }
   white-space: nowrap;
 }
 
+.btn--lg {
+  padding: 14px 28px;
+  font-size: 16px;
+  border-radius: 14px;
+}
+
 /* =========================================================
    便当盒网格
    ========================================================= */
@@ -213,9 +233,12 @@ img { max-width: 100%; display: block; }
   position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   overflow: hidden;
   padding: 24px;
   background: var(--tile);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -671,6 +694,76 @@ img { max-width: 100%; display: block; }
   color: var(--muted);
 }
 
+/* ---------- 首页（星空欢迎页） ---------- */
+
+.landing {
+  min-height: calc(100vh - 62px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px 48px;
+  text-align: center;
+}
+
+.landing__kicker {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .42em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-left: .42em;
+}
+
+.landing__name {
+  margin-top: 20px;
+  max-width: 100%;
+  font-size: clamp(3.2rem, 13vw, 8.5rem);
+  line-height: 1.06;
+  letter-spacing: -.05em;
+  font-weight: 750;
+  background: linear-gradient(180deg, #ffffff 18%, #b9ccff 62%, #7aa2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 36px rgba(122, 162, 255, .35));
+  overflow-wrap: anywhere;
+}
+
+.landing__welcome {
+  margin-top: 22px;
+  font-size: clamp(1.02rem, 2.2vw, 1.4rem);
+  letter-spacing: .16em;
+  text-indent: .16em;
+  color: var(--muted);
+}
+
+.landing__actions {
+  margin-top: 44px;
+}
+
+.landing__foot {
+  margin-top: 56px;
+  font-size: 12.5px;
+  color: rgba(150, 163, 194, .65);
+}
+
+.landing__kicker,
+.landing__name,
+.landing__welcome,
+.landing__actions {
+  animation: landingUp .9s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.landing__name    { animation-delay: .08s; }
+.landing__welcome { animation-delay: .2s; }
+.landing__actions { animation-delay: .34s; }
+
+@keyframes landingUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
 /* ---------- 进场动画（由 JS 加上 .reveal 才会生效） ---------- */
 
 .reveal {
@@ -690,6 +783,10 @@ img { max-width: 100%; display: block; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .pulse { animation: none; }
   .btn:hover, .tile:hover { transform: none; }
+  .landing__kicker,
+  .landing__name,
+  .landing__welcome,
+  .landing__actions { animation: none; opacity: 1; transform: none; }
 }
 
 /* ---------- 响应式 ---------- */
@@ -709,16 +806,29 @@ img { max-width: 100%; display: block; }
 }
 
 @media (max-width: 880px) {
-  .nav { display: none; }
-  .topbar__inner { justify-content: space-between; }
+  .topbar__inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 16px;
+    gap: 8px 12px;
+  }
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .nav a { white-space: nowrap; }
   .topbar__inner .btn { margin-left: auto; }
+  .landing { min-height: calc(100vh - 112px); }
 }
 
 @media (max-width: 700px) {
   body { font-size: 15.5px; }
 
   .bento {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     padding: 16px 16px 20px;
   }
