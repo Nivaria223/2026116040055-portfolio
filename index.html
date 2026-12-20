@@ -87,6 +87,7 @@ body {
   overflow: hidden;
   pointer-events: none;
   background: #020817;
+  animation: skyReveal 3s cubic-bezier(.22, .61, .36, 1) both;
 }
 
 .sky__photo {
@@ -96,7 +97,7 @@ body {
   background-position: center;
   background-repeat: no-repeat;
   opacity: 0;
-  transition: opacity 1.2s ease;
+  transition: opacity 2.4s cubic-bezier(.4, 0, .2, 1);
   will-change: transform;
   animation: skyDrift 80s ease-in-out infinite alternate;
 }
@@ -118,6 +119,11 @@ body.is-home .sky__photo--home { opacity: 1; }
 @keyframes skyDrift {
   from { transform: scale(1.05) translate3d(-0.6%, -0.6%, 0); }
   to   { transform: scale(1.10) translate3d(0.6%, 0.6%, 0); }
+}
+
+@keyframes skyReveal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 main, .footer {
@@ -961,6 +967,7 @@ img { max-width: 100%; display: block; }
   .btn:hover, .tile:hover { transform: none; }
   .view.is-active { animation: none; }
   .sky__photo { animation: none; transition: none; }
+  .sky { animation: none; }
   .landing__kicker,
   .landing__name,
   .landing__welcome,
