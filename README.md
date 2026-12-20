@@ -1,8 +1,15 @@
 # 个人介绍网站
 
-一个纯静态的个人主页：无框架、无构建、无依赖，夜空星空背景 + 便当盒（Bento）布局。
+一个纯静态的个人主页：无框架、无构建、无依赖，真实星空照片背景 + 动态星点/流星 + 便当盒（Bento）布局。
 
-整站已经合并成 **一个 `index.html`**：页面视图、CSS 样式、JS 脚本和全部文字内容都内联在这一个文件里。双击就能看，以后部署也只需要上传这一个文件。
+页面视图、CSS 样式、JS 脚本和全部文字内容都内联在 **一个 `index.html`** 里；背景照片放在 `assets/img/`。双击就能看。
+
+## 技术栈
+
+- HTML + CSS + 原生 JavaScript（无框架、无构建）
+- Canvas 2D：星点闪烁、流星、缓慢漂移
+- CSS animation：星空照片缓慢漂浮
+- Nginx + Git：腾讯云 Ubuntu 24.04 服务器部署
 
 ## 页面结构
 
@@ -27,7 +34,10 @@
 
 ```
 网站部署/
-├─ index.html              唯一的页面文件（HTML + CSS + JS + 内容）
+├─ index.html              页面文件（HTML + CSS + JS + 内容全内联）
+├─ assets/img/
+│  ├─ starfield.jpg        内页背景（星空照片）
+│  └─ starfield-comet.jpg  首页背景（带彗星的星空照片）
 └─ docs/                   项目文档（Markdown）
 ```
 
@@ -44,11 +54,14 @@
 
 直接双击 `index.html`，用 Edge 或 Chrome 打开。点顶部「认识我 ▾」展开下拉菜单，选一个视图即可切换。
 
-> 不用起服务器，也没有外部依赖（字体、图标、图片都不引 CDN）；星空的星星是 Canvas 实时画的。
+> 不用起服务器，也没有外部依赖（字体、图标、图片都不引 CDN）；背景是真实星空照片，星点闪烁、流星和缓慢漂浮由 CSS + Canvas 实现。
 
 ## 部署
 
-见 `docs/` 下的部署手册（待写）。到时候只需要把 `index.html` 放到服务器上。
+- 线上地址：http://119.45.236.126
+- 仓库地址：https://github.com/Nivaria223/2026116040055-portfolio
+- 服务器：腾讯云 Ubuntu 24.04 LTS，Nginx root 指向 `/var/www/portfolio`
+- 更新流程：本地修改 → `git commit` / `git push` → SSH 登录服务器 → `cd /var/www/portfolio && git pull` → 浏览器刷新
 
 ## 文档
 
