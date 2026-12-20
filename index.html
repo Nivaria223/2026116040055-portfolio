@@ -1235,9 +1235,10 @@ window.SITE_CONTENT = {
 
 <script>
 /* =========================================================
-   夜空星空：在 <canvas id="stars"> 上画随机星点与偶尔划过的流星
-   - 不用外部图片 / 第三方库
-   - 尊重 prefers-reduced-motion：只画静态星空，不闪烁、不放流星
+   星夜背景：在 <canvas id="stars"> 上绘制梵高《星月夜》风格的流动夜空
+   - 流场笔触 + 大小星点 + 月亮 + 流星
+   - 全部由 Canvas 2D 现场绘制，无外部图片 / 第三方库
+   - 尊重 prefers-reduced-motion：静态画面，不闪烁、不放流星
    - 标签页在后台时 requestAnimationFrame 会自动暂停
    ========================================================= */
 
@@ -1255,7 +1256,9 @@ window.SITE_CONTENT = {
   var width = 0;
   var height = 0;
   var dpr = 1;
+  var sky = document.createElement("canvas");
   var stars = [];
+  var brightStars = [];
   var shoot = null;
   var shootDelay = 0;
   var lastTime = 0;
@@ -1265,27 +1268,157 @@ window.SITE_CONTENT = {
   }
 
   function starColor(hue, alpha) {
-    if (hue === "blue") return "rgba(170, 200, 255, " + alpha + ")";
-    if (hue === "gold") return "rgba(255, 225, 170, " + alpha + ")";
-    return "rgba(255, 255, 255, " + alpha + ")";
+    if (hue === "gold") return "rgba(255, 214, 102, " + alpha + ")";
+    if (hue === "warm") return "rgba(255, 236, 170, " + alpha + ")";
+    if (hue === "blue") return "rgba(170, 205, 255, " + alpha + ")";
+    return "rgba(235, 243, 255, " + alpha + ")";
   }
 
-  /* 按面积决定星数，手机上也不会太重 */
+  /* 生成一张静态的“星夜”底图：夜蓝底色 + 流场笔触 + 月亮 + 远山 */
+  function buildSky() {
+    sky.width = Math.max(1, Math.floor(width * dpr));
+    sky.height = Math.max(1, Math.floor(height * dpr));
+    var s = sky.getContext("2d");
+    if (!s) return;
+    s.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var base = s.createLinearGradient(0, 0, width * 0.35, height);
+    base.addColorStop(0, "#020817");
+    base.addColorStop(0.45, "#05143a");
+    base.addColorStop(1, "#081e46");
+    s.fillStyle = base;
+    s.fillRect(0, 0, width, height);
+
+    var glows = [
+      [width * 0.18, height * 0.22, Math.max(width, height) * 0.55, "rgba(38, 90, 200, .24)"],
+      [width * 0.82, height * 0.20, Math.max(width, height) * 0.50, "rgba(34, 150, 180, .16)"],
+      [width * 0.50, height * 0.85, Math.max(width, height) * 0.55, "rgba(25, 35, 100, .25)"]
+    ];
+    glows.forEach(function (g) {
+      var rg = s.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]);
+      rg.addColorStop(0, g[3]);
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      s.fillStyle = rg;
+      s.fillRect(0, 0, width, height);
+    });
+
+    var unit = Math.max(width, height);
+    var vortices = [
+      { x: width * 0.27, y: height * 0.32, r: unit * 0.20, s: 1.0 },
+      { x: width * 0.73, y: height * 0.26, r: unit * 0.19, s: 0.95 },
+      { x: width * 0.50, y: height * 0.56, r: unit * 0.26, s: 1.0 },
+      { x: width * 0.86, y: height * 0.62, r: unit * 0.17, s: 0.8 }
+    ];
+
+    function fieldAngle(x, y) {
+      var vx = 1;
+      var vy = 0.18 * Math.sin(x * 0.0027 + y * 0.0041);
+      for (var i = 0; i < vortices.length; i++) {
+        var v = vortices[i];
+        var dx = x - v.x;
+        var dy = y - v.y;
+        var d = Math.sqrt(dx * dx + dy * dy) + 1;
+        var strength = v.s * Math.exp(-d / v.r);
+        vx += (-dy / d) * strength;
+        vy += (dx / d) * strength;
+      }
+      return Math.atan2(vy, vx);
+    }
+
+    var palette = [
+      "rgba(59, 130, 246, .12)",
+      "rgba(96, 165, 250, .10)",
+      "rgba(147, 197, 253, .12)",
+      "rgba(30, 64, 175, .16)",
+      "rgba(56, 189, 248, .10)",
+      "rgba(224, 242, 254, .09)",
+      "rgba(245, 196, 81, .10)"
+    ];
+
+    s.lineCap = "round";
+    s.lineJoin = "round";
+    var strokes = Math.round(Math.min(950, Math.max(280, (width * height) / 1900)));
+    for (var n = 0; n < strokes; n++) {
+      var x = rand(-40, width + 40);
+      var y = rand(-30, height + 30);
+      var steps = Math.round(rand(18, 46));
+      var stepLen = rand(1.2, 3.0);
+      s.beginPath();
+      s.moveTo(x, y);
+      for (var j = 0; j < steps; j++) {
+        var a = fieldAngle(x, y);
+        x += Math.cos(a) * stepLen;
+        y += Math.sin(a) * stepLen;
+        s.lineTo(x, y);
+      }
+      s.strokeStyle = palette[Math.floor(Math.random() * palette.length)];
+      s.lineWidth = rand(1.0, 4.4);
+      s.stroke();
+    }
+
+    /* 月亮（带光晕） */
+    var mx = width * 0.82;
+    var my = height * 0.19;
+    var mr = Math.max(26, Math.min(54, Math.min(width, height) * 0.035));
+    var halo = s.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 4);
+    halo.addColorStop(0, "rgba(255, 228, 150, .35)");
+    halo.addColorStop(0.4, "rgba(255, 218, 130, .12)");
+    halo.addColorStop(1, "rgba(255, 218, 130, 0)");
+    s.fillStyle = halo;
+    s.beginPath();
+    s.arc(mx, my, mr * 4, 0, Math.PI * 2);
+    s.fill();
+    var moonFill = s.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, 0, mx, my, mr);
+    moonFill.addColorStop(0, "rgba(255, 249, 214, .95)");
+    moonFill.addColorStop(0.6, "rgba(255, 222, 125, .92)");
+    moonFill.addColorStop(1, "rgba(230, 170, 50, .85)");
+    s.fillStyle = moonFill;
+    s.beginPath();
+    s.arc(mx, my, mr, 0, Math.PI * 2);
+    s.fill();
+
+    /* 远处山丘剪影 */
+    s.fillStyle = "rgba(1, 5, 18, .78)";
+    s.beginPath();
+    s.moveTo(0, height);
+    s.lineTo(0, height * 0.89);
+    s.bezierCurveTo(width * 0.18, height * 0.81, width * 0.32, height * 0.94, width * 0.50, height * 0.87);
+    s.bezierCurveTo(width * 0.66, height * 0.80, width * 0.80, height * 0.95, width, height * 0.86);
+    s.lineTo(width, height);
+    s.closePath();
+    s.fill();
+  }
+
+  /* 星星：细碎星点 + 几颗带光晕的大星 */
   function buildStars() {
-    var count = Math.round((width * height) / 5200);
-    count = Math.max(70, Math.min(220, count));
+    var count = Math.round((width * height) / 6500);
+    count = Math.max(60, Math.min(170, count));
     stars = [];
     for (var i = 0; i < count; i++) {
-      var big = Math.random() < 0.06;
       var hueRoll = Math.random();
       stars.push({
         x: Math.random() * width,
-        y: Math.random() * height,
-        r: big ? rand(1.1, 2.1) : rand(0.35, 1.15),
-        base: big ? rand(0.55, 0.9) : rand(0.22, 0.72),
+        y: Math.random() * height * 0.88,
+        r: rand(0.3, 1.1),
+        base: rand(0.2, 0.72),
         phase: Math.random() * Math.PI * 2,
         speed: rand(0.35, 1.25),
-        hue: hueRoll < 0.16 ? "blue" : (hueRoll < 0.28 ? "gold" : "white")
+        hue: hueRoll < 0.18 ? "blue" : (hueRoll < 0.34 ? "gold" : "white")
+      });
+    }
+
+    brightStars = [];
+    var bright = Math.max(7, Math.min(11, Math.round(width / 160)));
+    for (var k = 0; k < bright; k++) {
+      var hueRoll2 = Math.random();
+      brightStars.push({
+        x: rand(width * 0.06, width * 0.94),
+        y: rand(height * 0.06, height * 0.62),
+        r: rand(2.2, 4.8),
+        base: rand(0.65, 0.95),
+        phase: Math.random() * Math.PI * 2,
+        speed: rand(0.25, 0.75),
+        hue: hueRoll2 < 0.35 ? "gold" : (hueRoll2 < 0.55 ? "warm" : (hueRoll2 < 0.72 ? "blue" : "white"))
       });
     }
   }
@@ -1299,47 +1432,58 @@ window.SITE_CONTENT = {
     canvas.style.width = width + "px";
     canvas.style.height = height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildSky();
     buildStars();
     draw(0);
   }
 
   function draw(now) {
     ctx.clearRect(0, 0, width, height);
+    if (sky.width) ctx.drawImage(sky, 0, 0, width, height);
+
     var t = now / 1000;
 
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i];
       var twinkle = reduceMotion ? 1 : 0.72 + 0.28 * Math.sin(t * s.speed + s.phase);
       var alpha = Math.max(0, Math.min(1, s.base * twinkle));
-
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fillStyle = starColor(s.hue, alpha);
       ctx.fill();
+    }
 
-      /* 大一点的星星加一圈柔和光晕 */
-      if (s.r > 1.35) {
-        var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 6);
-        g.addColorStop(0, starColor(s.hue, alpha * 0.4));
-        g.addColorStop(1, starColor(s.hue, 0));
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r * 6, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    for (var b = 0; b < brightStars.length; b++) {
+      var bs = brightStars[b];
+      var tw = reduceMotion ? 1 : 0.78 + 0.22 * Math.sin(t * bs.speed + bs.phase);
+      var ba = Math.max(0, Math.min(1, bs.base * tw));
+      var haloR = bs.r * 9;
+      var g = ctx.createRadialGradient(bs.x, bs.y, 0, bs.x, bs.y, haloR);
+      g.addColorStop(0, starColor(bs.hue, ba * 0.55));
+      g.addColorStop(0.35, starColor(bs.hue, ba * 0.25));
+      g.addColorStop(1, starColor(bs.hue, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(bs.x, bs.y, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(bs.x, bs.y, bs.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 250, 235, " + Math.min(1, ba + 0.08) + ")";
+      ctx.fill();
     }
 
     if (shoot) drawShoot();
   }
 
   function drawShoot() {
-    var tailX = shoot.x - shoot.vx * 0.16;
-    var tailY = shoot.y - shoot.vy * 0.16;
+    var tailX = shoot.x - shoot.vx * 0.22;
+    var tailY = shoot.y - shoot.vy * 0.22;
     var g = ctx.createLinearGradient(shoot.x, shoot.y, tailX, tailY);
     g.addColorStop(0, "rgba(255, 255, 255, " + shoot.alpha + ")");
     g.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.strokeStyle = g;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(shoot.x, shoot.y);
     ctx.lineTo(tailX, tailY);
@@ -1380,7 +1524,7 @@ window.SITE_CONTENT = {
       shootDelay -= dt;
       if (shootDelay <= 0) {
         spawnShoot();
-        shootDelay = rand(7, 16);
+        shootDelay = rand(6, 14);
       }
     }
 
@@ -1393,11 +1537,10 @@ window.SITE_CONTENT = {
   resize();
 
   if (!reduceMotion) {
-    shootDelay = rand(5, 11);
+    shootDelay = rand(4, 9);
     window.requestAnimationFrame(update);
   }
 })();
-
 </script>
 
 <script>
